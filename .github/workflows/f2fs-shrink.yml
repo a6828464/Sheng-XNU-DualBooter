@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: UniXNU/UniXNU
-          ref: main
+          ref: 45d3308c932cc32ee3b604900ed4e347a4ba59d1
           sparse-checkout: scripts/dual_sys
 
       - name: Build static AArch64 helper
