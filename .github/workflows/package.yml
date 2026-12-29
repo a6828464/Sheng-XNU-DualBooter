@@ -334,6 +334,20 @@ jobs:
             shasum -a 256 "$WORK_DIR/runtime/data.dbr"
           fi
 
+      - name: import prewarmed firmware archive and select system curl
+        run: |
+          CACHE_DIR="/Users/shunan/sheng-build/fw-cache-device/.cache/firmware/sheng"
+          ARCHIVE="sheng_global_images_OS3.0.305.0.WNXMIXM_20260914.0000.00_16.0_global_31450b6677.tgz"
+          if [ -s "$CACHE_DIR/$ARCHIVE" ]; then
+            mkdir -p device/.cache/firmware/sheng
+            cp "$CACHE_DIR/$ARCHIVE" "device/.cache/firmware/sheng/$ARCHIVE"
+            echo "Imported verified firmware archive cache from Mac mini staging"
+            ls -lh "device/.cache/firmware/sheng/$ARCHIVE"
+          else
+            echo "No completed staging firmware archive yet; downloader will fetch ranges with curl"
+          fi
+          echo "CURL_BIN=/usr/bin/curl" >> "$GITHUB_ENV"
+
       - name: package
         working-directory: device
         env:
