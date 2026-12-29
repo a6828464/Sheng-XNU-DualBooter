@@ -321,7 +321,7 @@ jobs:
         env:
           WORK_DIR: ${{ steps.refs.outputs.work_dir }}
         run: |
-          LOCAL_SEED="/Volumes/YMDB/sheng-images/data-460.dbr"
+          LOCAL_SEED="/Users/shunan/sheng-build/data-460.dbr"
           if [ -f "$LOCAL_SEED" ]; then
             mkdir -p "$WORK_DIR/runtime"
             cp "$LOCAL_SEED" "$WORK_DIR/runtime/data.dbr"
