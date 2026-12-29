@@ -125,6 +125,7 @@ def patch_root_layout_text(text: str) -> str:
 
 
 def apply_patch(device_dir: Path, partition_gib: int, data_gib: int | None = None,
+                userdata_last_lba: int | None = None,
                 *, output: dict | None = None) -> dict:
     device_dir = device_dir.resolve()
     board_path = device_dir / "board.toml"
@@ -142,7 +143,12 @@ def apply_patch(device_dir: Path, partition_gib: int, data_gib: int | None = Non
     if not isinstance(userdata, dict):
         raise PatchError("board.toml has no [userdata] section")
 
-    geometry = compute_geometry(userdata, partition_gib)
+    geometry_input = dict(userdata)
+    if userdata_last_lba is not None:
+        if userdata_last_lba <= 0:
+            raise PatchError("userdata_last_lba must be positive")
+        geometry_input["last_lba"] = userdata_last_lba
+    geometry = compute_geometry(geometry_input, partition_gib)
     if data_gib is None:
         data_gib = partition_gib - ROOT_RESERVE_GIB
     if not isinstance(data_gib, int) or isinstance(data_gib, bool):
@@ -205,12 +211,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--partition-gib", type=int, required=True, help="new unixnu GPT partition size in GiB")
     ap.add_argument("--data-gib", type=int, default=None,
                     help=f"Data seed size in GiB (default: partition - {ROOT_RESERVE_GIB})")
+    ap.add_argument("--userdata-last-lba", type=int, default=None,
+                    help="override board.toml userdata last_lba with the physical device's stock GPT value")
     ap.add_argument("--report", type=Path, help="write patch report JSON here")
     ap.add_argument("--github-output", type=Path, help="append key=value workflow outputs to this file")
     args = ap.parse_args(argv)
 
     try:
-        report = apply_patch(args.device, args.partition_gib, args.data_gib)
+        report = apply_patch(args.device, args.partition_gib, args.data_gib,
+                             userdata_last_lba=args.userdata_last_lba)
     except (PatchError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

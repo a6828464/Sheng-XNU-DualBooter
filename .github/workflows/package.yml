@@ -39,6 +39,11 @@ on:
         description: "Optional Data seed size in GiB (empty: derived as macOS partition size minus 20 GiB)"
         type: string
         default: ""
+      userdata_last_lba:
+        description: "Stock userdata GPT last LBA on THIS device (1TB sheng: 257745914; 256GB default: 64007162)"
+        required: true
+        type: string
+        default: "257745914"
       macos_partition_gib:
         description: "REQUIRED: GPT partition size in GiB reserved for macOS 'unixnu' (integer >= 64; default 128; must match the partition created on the device)"
         required: true
@@ -92,8 +97,9 @@ jobs:
               echo "main"
             fi
           }
-          UNIXNU_REF=$(resolve_ref "UniXNU/UniXNU" "$INPUT_UNIXNU_REF")
-          NATIVEMETAL_REF=$(resolve_ref "UniXNU/NativeMetal" "")
+          # Pinned to the official UniXNU-sheng v1.1.0 companion set.
+          UNIXNU_REF="45d3308c932cc32ee3b604900ed4e347a4ba59d1"
+          NATIVEMETAL_REF="19d7e705ad716b3659908a7bc2eb7536de0b65e0"
           EFFECTIVE_PAGE="$PAGE_INPUT"
           case "$OS_INPUT" in
             macos)
@@ -134,7 +140,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: UniXNU/UniXNU-sheng
-          ref: main
+          ref: f9d82c2b3be6e389939aa3fb9094ac328827cbf7
           path: device
           submodules: recursive
       - uses: actions/checkout@v4
@@ -160,12 +166,14 @@ jobs:
         env:
           MACOS_PARTITION_GIB: ${{ inputs.macos_partition_gib }}
           INPUT_DATA_GIB: ${{ inputs.data_size_gib }}
+          USERDATA_LAST_LBA: ${{ inputs.userdata_last_lba }}
         run: |
           if ! [[ "$MACOS_PARTITION_GIB" =~ ^[0-9]+$ ]] || [ "$MACOS_PARTITION_GIB" -lt 64 ]; then
             echo "::error::macos_partition_gib must be an integer >= 64 GiB, got '$MACOS_PARTITION_GIB'" >&2
             exit 1
           fi
           args=(device --partition-gib "$MACOS_PARTITION_GIB" \
+                --userdata-last-lba "$USERDATA_LAST_LBA" \
                 --report "$RUNNER_TEMP/unixnu-patch.json" \
                 --github-output "$GITHUB_OUTPUT")
           if [ -n "$INPUT_DATA_GIB" ]; then
