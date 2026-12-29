@@ -316,6 +316,18 @@ jobs:
               raise SystemExit('No saved seed. Supply the ORIGINAL seed for an existing installation, or select init_data for a FIRST installation')
           PY
 
+      - name: import locally generated Data seed on Mac mini
+        if: steps.refs.outputs.uses_seed == 'true'
+        env:
+          WORK_DIR: ${{ steps.refs.outputs.work_dir }}
+        run: |
+          LOCAL_SEED="/Volumes/YMDB/sheng-images/data-460.dbr"
+          if [ -f "$LOCAL_SEED" ]; then
+            mkdir -p "$WORK_DIR/runtime"
+            cp "$LOCAL_SEED" "$WORK_DIR/runtime/data.dbr"
+            shasum -a 256 "$WORK_DIR/runtime/data.dbr"
+          fi
+
       - name: package
         working-directory: device
         env:
