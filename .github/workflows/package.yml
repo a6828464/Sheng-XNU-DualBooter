@@ -338,6 +338,12 @@ jobs:
         run: |
           CACHE_DIR="/Users/shunan/sheng-build/fw-cache-device/.cache/firmware/sheng"
           ARCHIVE="sheng_global_images_OS3.0.305.0.WNXMIXM_20260914.0000.00_16.0_global_31450b6677.tgz"
+          if [ ! -s "$CACHE_DIR/$ARCHIVE" ]; then
+            for attempt in $(seq 1 120); do
+              [ -s "$CACHE_DIR/$ARCHIVE" ] && break
+              sleep 5
+            done
+          fi
           if [ -s "$CACHE_DIR/$ARCHIVE" ]; then
             mkdir -p device/.cache/firmware/sheng
             cp "$CACHE_DIR/$ARCHIVE" "device/.cache/firmware/sheng/$ARCHIVE"
