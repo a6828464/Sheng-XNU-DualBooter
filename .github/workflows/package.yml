@@ -352,6 +352,12 @@ jobs:
           else
             echo "No completed staging firmware archive yet; downloader will fetch ranges with curl"
           fi
+          WIFI_ARCHIVE="/Users/shunan/sheng-build/wpa_supplicant-2.12.tar.gz"
+          if [ -s "$WIFI_ARCHIVE" ]; then
+            mkdir -p device/drivers/Ath12kWifi/deps
+            cp "$WIFI_ARCHIVE" device/drivers/Ath12kWifi/deps/wpa_supplicant-2.12.tar.gz
+            shasum -a 256 device/drivers/Ath12kWifi/deps/wpa_supplicant-2.12.tar.gz
+          fi
           echo "CURL_BIN=/usr/bin/curl" >> "$GITHUB_ENV"
 
       - name: package
