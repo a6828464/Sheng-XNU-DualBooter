@@ -71,7 +71,8 @@ concurrency:
 
 jobs:
   package:
-    runs-on: macos-26
+    # Build on shunan's local Apple Silicon Mac mini (M6) to avoid hosted-runner queueing.
+    runs-on: [self-hosted, macOS, arm64]
     timeout-minutes: 360
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
