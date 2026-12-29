@@ -182,6 +182,12 @@ jobs:
           fi
           python3 tools/patch_unixnu_sheng.py "${args[@]}"
 
+      - name: Harden firmware downloader against Python TLS failures
+        run: |
+          cp tools/download-sheng-firmware-retry.py device/scripts/download-sheng-firmware.py
+          python3 -m py_compile device/scripts/download-sheng-firmware.py
+          grep -q "Both the probe and every range transfer therefore use curl" device/scripts/download-sheng-firmware.py
+
       - name: select Xcode
         run: |
           XCODE_DEV=""
